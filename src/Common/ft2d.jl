@@ -104,10 +104,16 @@ Converts a reciprocal space amplitude vector into a 2D real space map.
 * `f` : 2D real space map
 """
 function recipvec2real(nxold,nyold,F,nx,ny,windowfunction)
-    F1=zeros(size(nx))*1im
-    for index in eachindex(nxold)
-        F1[(nx.==nxold[index]).&(ny.==nyold[index])].=F[index]
+    Nx=size(nx, 1) ÷ 2
+    Ny=size(nx, 2) ÷ 2
+    F1=zeros(ComplexF64,size(nx))
+    for k in eachindex(nxold)
+        ix=Int(nxold[k])+Nx+1
+        iy=Int(nyold[k])+Ny+1
+        if 1<=ix<=2*Nx&&1<=iy<=2*Ny
+@inbounds F1[ix,iy]=F[k]*windowfunction[ix,iy]
+        end
     end
-    f=fftshift(ifft(ifftshift(F1.*windowfunction))*length(F1))
+    f=fftshift(ifft(ifftshift(F1))*length(F1))
     return f
 end

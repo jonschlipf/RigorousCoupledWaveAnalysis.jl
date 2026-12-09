@@ -373,15 +373,17 @@ function getfields(ain,bout,em::Eigenmodes,grd::RCWAGrid,xypoints,zpoints,λ,εz
     else
         windowfunction=0*nx.+1
     end
+    Fε = εzz isa UniformScaling ? εzz : factorize(εzz)
     #loop through z constants
 	for zind in eachindex(zpoints)
         #propagation of the waves
-        a=exp( (em.q*2π/λ*zpoints[zind]))*ain
-        b=exp(-(em.q*2π/λ*zpoints[zind]))*bout
+        qm=diag(em.q).*(2π/λ)
+        a=exp.( (qm.*zpoints[zind])).*ain
+        b=exp.(-(qm.*zpoints[zind])).*bout
         #convert amplitude vectors to electric fields
         ex,ey=a2e2d(a+b,em.W)
         hx,hy=a2e2d(a-b,em.V)
-        ez=1im*εzz\(grd.Kx*hy-grd.Ky*hx)
+        ez=Fε\(grd.Kx*hy-grd.Ky*hx)
         hz=-1im*(grd.Kx*ey-grd.Ky*ex)
         #convert from reciprocal lattice vectors to real space distribution
         efield[:,:,zind,1]=recipvec2real(Array(grd.nx),Array(grd.ny),Array(ex),nx,ny,windowfunction)
